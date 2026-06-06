@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LeadTrack – Mini CRM</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f11;
+      --surface: #18181c;
+      --surface2: #222228;
+      --border: #2e2e38;
+      --accent: #6ee7b7;
+      --accent2: #38bdf8;
+      --danger: #f87171;
+      --yellow: #fbbf24;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --radius: 10px;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header .logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    header .logo span { color: var(--accent); }
+    header .badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 20px;
+      color: var(--muted);
+    }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 61px);
+    }
+
+    /* ── SIDEBAR (FORM) ── */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .sidebar h2 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--accent); }
+    .form-group select option { background: #1e1e24; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 11px 20px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0a1a12;
+      width: 100%;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+    .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── MAIN CONTENT ── */
+    .main { padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .toolbar h1 { font-size: 1.2rem; font-weight: 700; flex: 1; }
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      width: 200px;
+      transition: border-color 0.2s;
+    }
+    .search-box:focus { border-color: var(--accent2); }
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ── STATS ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .stat-card .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--surface2); }
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tbody tr {
+      border-top: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: var(--surface2); }
+    tbody td { padding: 13px 16px; font-size: 0.88rem; vertical-align: middle; }
+    .mono { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--muted); }
+
+    /* Status badges */
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .badge-status::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-new { background: rgba(56,189,248,0.12); color: var(--accent2); }
+    .status-contacted { background: rgba(251,191,36,0.12); color: var(--yellow); }
+    .status-converted { background: rgba(110,231,183,0.12); color: var(--accent); }
+
+    /* Source badge */
+    .badge-source {
+      font-size: 0.72rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 20px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Status dropdown inline */
+    .status-select {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Empty state */
+    .empty {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty p { font-size: 0.9rem; }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      width: 440px;
+      max-width: 94vw;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal h3 { font-size: 1rem; font-weight: 700; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .main { padding: 20px 16px; }
+      header { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Lead<span>Track</span></div>
+  <div class="badge">Mini CRM v1.0</div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR FORM -->
+  <aside class="sidebar">
+    <h2 id="form-title">Add New Lead</h2>
+
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="inp-name" placeholder="e.g. Ravi Kumar"/>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="inp-email" placeholder="ravi@example.com"/>
+    </div>
+    <div class="form-group">
+      <label>Source</label>
+      <select id="inp-source">
+        <option value="">Select source...</option>
+        <option>Website</option>
+        <option>LinkedIn</option>
+        <option>Referral</option>
+        <option>Cold Call</option>
+        <option>Email Campaign</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="inp-status">
+        <option value="New">New</option>
+        <option value="Contacted">Contacted</option>
+        <option value="Converted">Converted</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea id="inp-notes" placeholder="Add any notes about this lead..."></textarea>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveLead()">
+      <span id="btn-label">+ Add Lead</span>
+    </button>
+    <button class="btn btn-secondary" id="cancel-btn" style="display:none" onclick="cancelEdit()">Cancel Edit</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="label">Total Leads</div>
+        <div class="value" id="stat-total" style="color:var(--text)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">New</div>
+        <div class="value" id="stat-new" style="color:var(--accent2)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Contacted</div>
+        <div class="value" id="stat-contacted" style="color:var(--yellow)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Converted</div>
+        <div class="value" id="stat-converted" style="color:var(--accent)">0</div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <h1>All Leads</h1>
+      <input class="search-box" type="text" placeholder="Search name or email..." oninput="renderTable()" id="search"/>
+      <select class="filter-select" id="filter-status" onchange="renderTable()">
+        <option value="">All Status</option>
+        <option>New</option>
+        <option>Contacted</option>
+        <option>Converted</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+      <div class="empty" id="empty-state" style="display:none">
+        <div class="icon">📋</div>
+        <p>No leads yet. Add your first lead from the sidebar.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="overlay" id="del-modal">
+  <div class="modal">
+    <h3>Delete Lead?</h3>
+    <p style="color:var(--muted);font-size:0.88rem;">This action cannot be undone. The lead will be permanently removed.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notes Modal -->
+<div class="overlay" id="notes-modal">
+  <div class="modal">
+    <h3>Lead Notes</h3>
+    <p id="notes-content" style="color:var(--muted);font-size:0.88rem;line-height:1.6;white-space:pre-wrap;"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeNotesModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ── DATA STORE ──
+  let leads = JSON.parse(localStorage.getItem('crm_leads') || '[]');
+  let editId = null;
+  let deleteId = null;
+
+  function save() {
+    localStorage.setItem('crm_leads', JSON.stringify(leads));
+  }
+
+  function genId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  // ── ADD / EDIT LEAD ──
+  function saveLead() {
+    const name   = document.getElementById('inp-name').value.trim();
+    const email  = document.getElementById('inp-email').value.trim();
+    const source = document.getElementById('inp-source').value;
+    const status = document.getElementById('inp-status').value;
+    const notes  = document.getElementById('inp-notes').value.trim();
+
+    if (!name || !email || !source) {
+      showToast('Please fill Name, Email, and Source.', true);
+      return;
+    }
+
+    if (editId) {
+      const lead = leads.find(l => l.id === editId);
+      if (lead) { lead.name = name; lead.email = email; lead.source = source; lead.status = status; lead.notes = notes; }
+      editId = null;
+      document.getElementById('form-title').textContent = 'Add New Lead';
+      document.getElementById('btn-label').textContent  = '+ Add Lead';
+      document.getElementById('cancel-btn').style.display = 'none';
+      showToast('Lead updated successfully.');
+    } else {
+      leads.unshift({ id: genId(), name, email, source, status, notes, createdAt: Date.now() });
+      showToast('Lead added successfully.');
+    }
+
+    save();
+    clearForm();
+    renderTable();
+    updateStats();
+  }
+
+  function clearForm() {
+    ['inp-name','inp-email','inp-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('inp-source').value = '';
+    document.getElementById('inp-status').value = 'New';
+  }
+
+  function editLead(id) {
+    const lead = leads.find(l => l.id === id);
+    if (!lead) return;
+    editId = id;
+    document.getElementById('inp-name').value   = lead.name;
+    document.getElementById('inp-email').value  = lead.email;
+    document.getElementById('inp-source').value = lead.source;
+    document.getElementById('inp-status').value = lead.status;
+    document.getElementById('inp-notes').value  = lead.notes || '';
+    document.getElementById('form-title').textContent = 'Edit Lead';
+    document.getElementById('btn-label').textContent  = 'Update Lead';
+    document.getElementById('cancel-btn').style.display = 'block';
+    document.getElementById('inp-name').focus();
+  }
+
+  function cancelEdit() {
+    editId = null;
+    clearForm();
+    document.getElementById('form-title').textContent = 'Add New Lead';
+    document.getElementById('btn-label').textContent  = '+ Add Lead';
+    document.getElementById('cancel-btn').style.display = 'none';
+  }
+
+  // ── STATUS UPDATE ──
+  function updateStatus(id, newStatus) {
+    const lead = leads.find(l => l.id === id);
+    if (lead) { lead.status = newStatus; save(); renderTable(); updateStats(); showToast(`Status changed to ${newStatus}.`); }
+  }
+
+  // ── DELETE ──
+  function deleteLead(id) { deleteId = id; document.getElementById('del-modal').classList.add('open'); }
+  function closeModal() { document.getElementById('del-modal').classList.remove('open'); deleteId = null; }
+  function confirmDelete() {
+    leads = leads.filter(l => l.id !== deleteId);
+    save(); closeModal(); renderTable(); updateStats(); showToast('Lead deleted.');
+  }
+
+  // ── NOTES ──
+  function viewNotes(id) {
+    const lead = leads.find(l => l.id === id);
+    document.getElementById('notes-content').textContent = lead?.notes || '(No notes added)';
+    document.getElementById('notes-modal').classList.add('open');
+  }
+  function closeNotesModal() { document.getElementById('notes-modal').classList.remove('open'); }
+
+  // ── RENDER TABLE ──
+  function renderTable() {
+    const search  = document.getElementById('search').value.toLowerCase();
+    const filter  = document.getElementById('filter-status').value;
+    const tbody   = document.getElementById('leads-body');
+    const empty   = document.getElementById('empty-state');
+
+    const filtered = leads.filter(l => {
+      const matchSearch = l.name.toLowerCase().includes(search) || l.email.toLowerCase().includes(search);
+      const matchFilter = !filter || l.status === filter;
+      return matchSearch && matchFilter;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = filtered.map((l, i) => `
+      <tr>
+        <td class="mono">${String(i+1).padStart(2,'0')}</td>
+        <td><strong>${esc(l.name)}</strong></td>
+        <td class="mono">${esc(l.email)}</td>
+        <td><span class="badge-source">${esc(l.source)}</span></td>
+        <td>
+          <span class="badge-status status-${l.status.toLowerCase()}">
+            <select class="status-select" onchange="updateStatus('${l.id}', this.value)">
+              <option ${l.status==='New'?'selected':''}>New</option>
+              <option ${l.status==='Contacted'?'selected':''}>Contacted</option>
+              <option ${l.status==='Converted'?'selected':''}>Converted</option>
+            </select>
+          </span>
+        </td>
+        <td>
+          ${l.notes
+            ? `<button class="btn btn-secondary" onclick="viewNotes('${l.id}')">View</button>`
+            : `<span class="mono">—</span>`}
+        </td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-secondary" onclick="editLead('${l.id}')">Edit</button>
+            <button class="btn btn-danger"    onclick="deleteLead('${l.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── STATS ──
+  function updateStats() {
+    document.getElementById('stat-total').textContent     = leads.length;
+    document.getElementById('stat-new').textContent       = leads.filter(l=>l.status==='New').length;
+    document.getElementById('stat-contacted').textContent = leads.filter(l=>l.status==='Contacted').length;
+    document.getElementById('stat-converted').textContent = leads.filter(l=>l.status==='Converted').length;
+  }
+
+  // ── TOAST ──
+  let toastTimer;
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderLeftColor = isError ? 'var(--danger)' : 'var(--accent)';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── SEED DEMO DATA ──
+  if (!leads.length) {
+    leads = [
+      { id: genId(), name: 'Ravi Kumar',  email: 'ravi@gmail.com',  source: 'Website',  status: 'New',       notes: 'Interested in the premium plan.', createdAt: Date.now()-3*86400000 },
+      { id: genId(), name: 'Kiran Reddy', email: 'kiran@gmail.com', source: 'LinkedIn', status: 'Contacted', notes: 'Had a 20-min call. Follow up next week.', createdAt: Date.now()-86400000 },
+    ];
+    save();
+  }
+
+  // ── INIT ──
+  renderTable();
+  updateStats();
+</script>
+</body>
+</html>
